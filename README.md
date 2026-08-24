@@ -22,7 +22,7 @@ The project will simulate a realistic mobile analytics environment and answer on
 | `users` | One row per installed user | Acquisition and installation attributes |
 | `events` | One row per event | Product behaviour and sessions |
 | `subscriptions` | One row per subscription transaction/state change | Trials, payments, renewals, cancellations and refunds |
-| `marketing_spend` | One row per date, campaign, country and platform | CAC, CPI and ROAS |
+| `marketing_spend` | One row per active campaign and date | CAC, CPI and ROAS |
 | `experiment_assignments` | One row per user in the experiment | Paywall A/B test |
 | `campaigns` | One row per campaign | Campaign reference data |
 
@@ -61,6 +61,12 @@ python -m src.generate_campaigns \
 python -m src.generate_users \
   --config config/generator_config.yaml \
   --output data/raw/users.csv
+
+python -m src.generate_marketing_spend \
+  --users data/raw/users.csv \
+  --campaigns data/raw/campaigns.csv \
+  --config config/generator_config.yaml \
+  --output data/raw/marketing_spend.csv
 ```
 
 Run the tests:
@@ -78,6 +84,12 @@ python -m src.validate_campaigns \
   --config config/generator_config.yaml
 
 python -m src.validate_users \
+  --users data/raw/users.csv \
+  --config config/generator_config.yaml
+
+python -m src.validate_marketing_spend \
+  --marketing-spend data/raw/marketing_spend.csv \
+  --campaigns data/raw/campaigns.csv \
   --users data/raw/users.csv \
   --config config/generator_config.yaml
 ```

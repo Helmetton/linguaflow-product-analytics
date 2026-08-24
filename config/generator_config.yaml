@@ -44,6 +44,28 @@ campaigns:
       start_date: "2026-05-01"
       end_date: "2026-06-30"
 
+marketing_spend:
+  seed_offset: 300
+  daily_cpi_variation: 0.12
+  zero_install_spend_fraction: 0.25
+  channel_assumptions:
+    meta:
+      target_cpi_usd: 2.50
+      target_cpc_usd: 0.90
+      target_ctr: 0.012
+    google_ads:
+      target_cpi_usd: 3.00
+      target_cpc_usd: 1.20
+      target_ctr: 0.022
+    tiktok:
+      target_cpi_usd: 1.50
+      target_cpc_usd: 0.50
+      target_ctr: 0.015
+    apple_search_ads:
+      target_cpi_usd: 4.00
+      target_cpc_usd: 1.50
+      target_ctr: 0.035
+
 languages:
   English: 0.57
   German: 0.18

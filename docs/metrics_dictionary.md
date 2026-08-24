@@ -79,3 +79,15 @@ Primary monthly definition:
 `subscribers who expired or cancelled without renewal during the month / active subscribers at the beginning of the month`
 
 Refund rate is reported separately and is not silently combined with churn.
+
+## Marketing efficiency
+
+- Click-through rate (CTR): `clicks / impressions`.
+- Cost per click (CPC): `spend_usd / clicks`.
+- Cost per install (CPI): `spend_usd / installs`.
+- Customer acquisition cost (CAC): `spend_usd / new paying users`.
+
+Ratios are calculated with safe division. When a denominator is zero, the
+result is null rather than zero, negative, or infinite. Campaign-days with
+spend but zero installs remain in the dataset because excluding them would
+understate acquisition cost.

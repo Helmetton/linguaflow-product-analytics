@@ -122,10 +122,11 @@ in `docs/event_taxonomy.md`.
 
 ## `marketing_spend`
 
-**Grain:** one row per UTC date, campaign, country and platform.
+**Grain:** one row per active paid campaign and UTC calendar date.
 
 | Column | Type | Null allowed | Description |
 | --- | --- | --- | --- |
+| `spend_id` | STRING | No | Unique synthetic daily-spend identifier |
 | `spend_date` | DATE | No | UTC reporting date |
 | `campaign_id` | STRING | No | Paid campaign |
 | `acquisition_channel` | STRING | No | Denormalized channel for raw-source realism |
@@ -133,16 +134,21 @@ in `docs/event_taxonomy.md`.
 | `platform` | STRING | No | Platform dimension |
 | `impressions` | INTEGER | No | Delivered ad impressions |
 | `clicks` | INTEGER | No | Recorded ad clicks |
+| `installs` | INTEGER | No | Paid installations attributed to the campaign on the date |
 | `spend_usd` | NUMERIC | No | Advertising cost in USD |
 
 ### Quality rules
 
-- The composite key (`spend_date`, `campaign_id`, `country`, `platform`) is
-  unique.
+- `spend_id` is unique and not null.
+- The natural key (`spend_date`, `campaign_id`) is unique.
 - Every `campaign_id` exists in `campaigns`.
 - Channel, country and platform agree with the campaign dimension.
-- `impressions`, `clicks` and `spend_usd` are non-negative.
+- Every active campaign-date is represented, including dates with zero installs.
+- `installs` equals the number of paid users with the same `campaign_id` and
+  `install_date`.
+- `impressions`, `clicks`, `installs` and `spend_usd` are non-negative.
 - `clicks` do not exceed `impressions`.
+- `installs` do not exceed `clicks`.
 
 ## `experiment_assignments`
 

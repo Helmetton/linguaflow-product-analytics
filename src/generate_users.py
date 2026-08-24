@@ -81,6 +81,32 @@ def validate_config(config: dict[str, Any]) -> None:
             "Campaign periods must cover every generation date exactly once"
         )
 
+    spend_config = config["marketing_spend"]
+    if float(spend_config["daily_cpi_variation"]) < 0:
+        raise ValueError("daily_cpi_variation cannot be negative")
+    if float(spend_config["zero_install_spend_fraction"]) <= 0:
+        raise ValueError("zero_install_spend_fraction must be positive")
+
+    paid_channels = {
+        channel
+        for channels in config["channels_by_platform"].values()
+        for channel in channels
+        if channel != "organic"
+    }
+    assumptions = spend_config["channel_assumptions"]
+    if set(assumptions) != paid_channels:
+        raise ValueError(
+            "Marketing-spend assumptions must cover every paid channel exactly"
+        )
+    for channel, values in assumptions.items():
+        if float(values["target_cpi_usd"]) <= 0:
+            raise ValueError(f"target_cpi_usd must be positive for {channel}")
+        if float(values["target_cpc_usd"]) <= 0:
+            raise ValueError(f"target_cpc_usd must be positive for {channel}")
+        target_ctr = float(values["target_ctr"])
+        if not 0 < target_ctr <= 1:
+            raise ValueError(f"target_ctr must be between 0 and 1 for {channel}")
+
 
 def _weighted_choice(
     rng: np.random.Generator, values: dict[str, float], size: int
