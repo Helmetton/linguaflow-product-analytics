@@ -28,7 +28,7 @@ The project will simulate a realistic mobile analytics environment and answer on
 
 ## Current status
 
-Sprints 1 and 2 are complete:
+Sprints 1 through 3 are complete:
 
 - [x] Define the business problem
 - [x] Document stakeholders, decisions, scope and KPI hierarchy
@@ -38,6 +38,9 @@ Sprints 1 and 2 are complete:
 - [x] Add automated tests
 - [x] Define the event taxonomy and valid user journeys
 - [x] Generate and validate product events and sessions
+- [x] Generate and validate campaigns and daily marketing spend
+- [x] Generate and validate paywall experiment assignments
+- [x] Generate and validate subscription lifecycle events
 - [ ] Load raw tables into BigQuery
 - [ ] Build staging and analytical models
 - [ ] Build a Power BI dashboard
@@ -148,6 +151,8 @@ The generated data is intentionally excluded from Git because it can be reproduc
 - `docs/event_taxonomy.md` — event names, properties, and valid user journeys
 - `docs/metrics_dictionary.md` — canonical metric definitions
 - `docs/sprint_2_validation.md` — deterministic event control totals
+- `docs/sprint_3_validation.md` — campaign, spend, experiment, and subscription
+  control totals
 - `PROJECT_PLAN.md` — implementation roadmap
 
 ## Data statement
