@@ -101,12 +101,24 @@ python -m src.generate_events \
   --users data/raw/users.csv \
   --config config/generator_config.yaml \
   --output data/raw/events.csv
+
+python -m src.generate_experiment_assignments \
+  --events data/raw/events.csv \
+  --users data/raw/users.csv \
+  --config config/generator_config.yaml \
+  --output data/raw/experiment_assignments.csv
 ```
 
 Validate the generated events:
 
 ```bash
 python -m src.validate_events \
+  --events data/raw/events.csv \
+  --users data/raw/users.csv \
+  --config config/generator_config.yaml
+
+python -m src.validate_experiment_assignments \
+  --assignments data/raw/experiment_assignments.csv \
   --events data/raw/events.csv \
   --users data/raw/users.csv \
   --config config/generator_config.yaml

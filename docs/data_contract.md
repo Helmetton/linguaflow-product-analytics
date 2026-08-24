@@ -166,7 +166,10 @@ in `docs/event_taxonomy.md`.
 
 - (`experiment_id`, `user_id`) is unique.
 - Every `user_id` exists in `users`.
-- Assignment occurs after installation and before experiment exposure.
+- Eligible users have their first recorded `paywall_viewed` event from
+  2026-04-01 through 2026-06-30.
+- Assignment occurs after installation and one second before the first
+  experiment exposure.
 - A user keeps one stable variant for the experiment.
 - Variant balance is checked overall and by platform, country and acquisition
   channel.

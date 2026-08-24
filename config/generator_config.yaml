@@ -66,6 +66,23 @@ marketing_spend:
       target_cpc_usd: 1.50
       target_ctr: 0.035
 
+experiment:
+  experiment_id: paywall_v2_q2_2026
+  start_date: "2026-04-01"
+  end_date: "2026-06-30"
+  seed_offset: 400
+  assignment_lead_seconds: 1
+  eligibility_reason: first_paywall_view_during_experiment
+  variants:
+    control: 0.50
+    treatment: 0.50
+  trial_start_probabilities:
+    control: 0.20
+    treatment: 0.24
+  trial_to_paid_probabilities:
+    control: 0.60
+    treatment: 0.50
+
 languages:
   English: 0.57
   German: 0.18

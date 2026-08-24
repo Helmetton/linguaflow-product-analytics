@@ -92,6 +92,11 @@ The Sprint 2 generator may display `paywall_viewed` after a completed lesson.
 The event records exposure only; it does not prove purchase intent or payment.
 Trials, charges, renewals, cancellations, and refunds are added in Sprint 3.
 
+For experiment `paywall_v2_q2_2026`, users whose first recorded paywall view
+falls between 2026-04-01 and 2026-06-30 are assigned to control or treatment
+one second before that exposure. Assignment records include every eligible
+viewer, not only users who later start a trial.
+
 ## App versions and crashes
 
 The event records the app version active at event time. Version `3.3.0` on
