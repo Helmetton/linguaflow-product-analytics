@@ -1,0 +1,75 @@
+project:
+  name: LinguaFlow
+  timezone: UTC
+
+generation:
+  seed: 42
+  number_of_users: 60000
+  start_date: "2026-01-01"
+  end_date: "2026-06-30"
+
+countries:
+  UA: 0.24
+  PL: 0.22
+  DE: 0.18
+  GB: 0.16
+  US: 0.20
+
+platforms:
+  android: 0.57
+  ios: 0.43
+
+channels_by_platform:
+  android:
+    organic: 0.29
+    meta: 0.27
+    google_ads: 0.27
+    tiktok: 0.17
+  ios:
+    organic: 0.22
+    meta: 0.24
+    google_ads: 0.17
+    tiktok: 0.14
+    apple_search_ads: 0.23
+
+languages:
+  English: 0.57
+  German: 0.18
+  Polish: 0.14
+  Ukrainian: 0.11
+
+events:
+  observation_end_date: "2026-07-31"
+  onboarding:
+    start_probability: 0.98
+    step_completion_probabilities: [0.91, 0.86, 0.82]
+    first_lesson_probability: 0.68
+  activity:
+    max_days_after_install: 30
+    day_1_base_probability: 0.34
+    decay_rate: 0.14
+    long_term_floor: 0.04
+    channel_multipliers:
+      organic: 1.05
+      meta: 1.00
+      google_ads: 1.08
+      tiktok: 0.72
+      apple_search_ads: 1.18
+    platform_multipliers:
+      android: 0.96
+      ios: 1.05
+  lessons:
+    completion_probability: 0.86
+    extra_lesson_probability: 0.24
+  paywall:
+    view_after_completed_lesson_probability: 0.14
+  crashes:
+    default_session_probability: 0.012
+    android_3_3_0_session_probability: 0.070
+  ingestion:
+    typical_max_minutes: 30
+    delayed_event_probability: 0.008
+    delayed_min_hours: 24
+    delayed_max_hours: 72
+  raw_defects:
+    duplicate_event_rate: 0.0015

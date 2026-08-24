@@ -1,0 +1,108 @@
+# LinguaFlow Product Analytics
+
+An end-to-end product analytics portfolio project for a fictional language-learning mobile app with a freemium subscription model.
+
+The project will simulate a realistic mobile analytics environment and answer one central business question:
+
+> What limits subscription revenue growth: traffic quality, onboarding, the paywall, technical issues, or weak retention?
+
+## Planned stack
+
+- Python, pandas and NumPy for reproducible synthetic data generation
+- BigQuery for storage and analytical SQL
+- dbt for transformation models, tests and documentation
+- Power BI for the product and subscription dashboard
+- Python for A/B-test analysis and an optional churn model
+- Git and GitHub for version control and portfolio presentation
+
+## Planned datasets
+
+| Table | Grain | Purpose |
+| --- | --- | --- |
+| `users` | One row per installed user | Acquisition and installation attributes |
+| `events` | One row per event | Product behaviour and sessions |
+| `subscriptions` | One row per subscription transaction/state change | Trials, payments, renewals, cancellations and refunds |
+| `marketing_spend` | One row per date, campaign, country and platform | CAC, CPI and ROAS |
+| `experiment_assignments` | One row per user in the experiment | Paywall A/B test |
+| `campaigns` | One row per campaign | Campaign reference data |
+
+## Current status
+
+Sprints 1 and 2 are complete:
+
+- [x] Define the business problem
+- [x] Document stakeholders, decisions, scope and KPI hierarchy
+- [x] Define the initial data contracts and table grains
+- [x] Create a reproducible configuration
+- [x] Implement the `users` generator
+- [x] Add automated tests
+- [x] Define the event taxonomy and valid user journeys
+- [x] Generate and validate product events and sessions
+- [ ] Load raw tables into BigQuery
+- [ ] Build staging and analytical models
+- [ ] Build a Power BI dashboard
+
+## Quick start
+
+Create and activate a Python virtual environment, then install the dependencies:
+
+```bash
+python -m venv .venv
+python -m pip install -r requirements.txt
+```
+
+Generate the user table:
+
+```bash
+python -m src.generate_users \
+  --config config/generator_config.yaml \
+  --output data/raw/users.csv
+```
+
+Run the tests:
+
+```bash
+python -m pytest
+```
+
+Validate the generated CSV against the data contract:
+
+```bash
+python -m src.validate_users \
+  --users data/raw/users.csv \
+  --config config/generator_config.yaml
+```
+
+Generate the event table:
+
+```bash
+python -m src.generate_events \
+  --users data/raw/users.csv \
+  --config config/generator_config.yaml \
+  --output data/raw/events.csv
+```
+
+Validate the generated events:
+
+```bash
+python -m src.validate_events \
+  --events data/raw/events.csv \
+  --users data/raw/users.csv \
+  --config config/generator_config.yaml
+```
+
+The generated data is intentionally excluded from Git because it can be reproduced from the generator configuration and seed.
+
+## Project documentation
+
+- `docs/business_requirements.md` — business problem, stakeholders,
+  decisions, scope and KPI framework
+- `docs/data_contract.md` — table grains, columns and quality rules
+- `docs/event_taxonomy.md` — event names, properties, and valid user journeys
+- `docs/metrics_dictionary.md` — canonical metric definitions
+- `docs/sprint_2_validation.md` — deterministic event control totals
+- `PROJECT_PLAN.md` — implementation roadmap
+
+## Data statement
+
+All user and business data in this repository is synthetic. The dataset is designed to imitate a realistic mobile subscription product and must not be presented as real company data.

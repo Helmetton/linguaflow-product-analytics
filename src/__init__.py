@@ -1,0 +1,2 @@
+"""LinguaFlow synthetic data generators."""
+
