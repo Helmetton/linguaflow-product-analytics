@@ -96,6 +96,13 @@ in `docs/event_taxonomy.md`.
 - Non-financial events have null `amount_usd`.
 - Financial amounts are positive; the sign is applied during net-revenue
   calculation according to `event_type`.
+- Monthly charges and renewals are `9.99` USD; annual charges are `59.99` USD.
+- A trial lasts seven days, and renewals are generated only for monthly plans
+  within the observation window ending 2026-07-31.
+- Cancellation records occur before access expires; cancellation does not
+  remove access immediately.
+- Refund amounts remain positive and reference the successful `charge` or
+  `renewal` through `related_charge_id`.
 
 ## `campaigns`
 

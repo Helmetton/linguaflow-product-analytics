@@ -54,11 +54,8 @@ def validate_experiment_config(config: dict[str, Any]) -> None:
             raise ValueError(f"{probability_name} values must be between 0 and 1")
 
 
-def eligible_paywall_exposures(
-    events: pd.DataFrame, config: dict[str, Any]
-) -> pd.DataFrame:
-    """Return each eligible user's first-ever recorded paywall exposure."""
-    experiment = config["experiment"]
+def first_paywall_exposures(events: pd.DataFrame) -> pd.DataFrame:
+    """Return each user's first-ever recorded paywall exposure."""
     paywalls = events.loc[
         events["event_name"] == "paywall_viewed",
         ["event_id", "user_id", "event_timestamp_utc"],
@@ -66,11 +63,21 @@ def eligible_paywall_exposures(
     paywalls["event_timestamp_utc"] = pd.to_datetime(
         paywalls["event_timestamp_utc"], utc=True
     )
-    first_exposures = (
+    return (
         paywalls.drop_duplicates("event_id", keep="first")
         .sort_values(["user_id", "event_timestamp_utc", "event_id"])
         .drop_duplicates("user_id", keep="first")
+        .sort_values("user_id")
+        .reset_index(drop=True)
     )
+
+
+def eligible_paywall_exposures(
+    events: pd.DataFrame, config: dict[str, Any]
+) -> pd.DataFrame:
+    """Return each eligible user's first-ever recorded paywall exposure."""
+    experiment = config["experiment"]
+    first_exposures = first_paywall_exposures(events)
 
     start = pd.Timestamp(experiment["start_date"], tz="UTC")
     end_exclusive = pd.Timestamp(

@@ -107,6 +107,13 @@ python -m src.generate_experiment_assignments \
   --users data/raw/users.csv \
   --config config/generator_config.yaml \
   --output data/raw/experiment_assignments.csv
+
+python -m src.generate_subscriptions \
+  --events data/raw/events.csv \
+  --users data/raw/users.csv \
+  --assignments data/raw/experiment_assignments.csv \
+  --config config/generator_config.yaml \
+  --output data/raw/subscriptions.csv
 ```
 
 Validate the generated events:
@@ -121,6 +128,13 @@ python -m src.validate_experiment_assignments \
   --assignments data/raw/experiment_assignments.csv \
   --events data/raw/events.csv \
   --users data/raw/users.csv \
+  --config config/generator_config.yaml
+
+python -m src.validate_subscriptions \
+  --subscriptions data/raw/subscriptions.csv \
+  --events data/raw/events.csv \
+  --users data/raw/users.csv \
+  --assignments data/raw/experiment_assignments.csv \
   --config config/generator_config.yaml
 ```
 

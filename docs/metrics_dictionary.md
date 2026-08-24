@@ -66,6 +66,16 @@ Successful subscription revenue generated during the first 30 days after
 installation, minus refunds issued for those charges, divided by acquired users
 with a complete 30-day observation window.
 
+## Gross and net subscription revenue
+
+- Gross subscription revenue: successful `charge` and `renewal` amounts.
+- Refund value: positive `refund` amounts reported separately.
+- Net subscription revenue: gross subscription revenue minus refund value.
+
+Refund amounts are stored as positive values in the raw lifecycle table. Their
+negative effect is applied from `event_type` during transformation so the raw
+amount column never mixes positive and negative conventions.
+
 ## Crash-free users
 
 Distinct users with at least one recorded session and no `app_crashed` event in

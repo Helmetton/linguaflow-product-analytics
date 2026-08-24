@@ -83,6 +83,33 @@ experiment:
     control: 0.60
     treatment: 0.50
 
+subscriptions:
+  seed_offset: 500
+  observation_end_date: "2026-07-31"
+  trial_days: 7
+  trial_start_delay_minutes: 1
+  baseline_trial_start_probability: 0.20
+  baseline_trial_to_paid_probability: 0.60
+  plan_probabilities:
+    monthly: 0.80
+    annual: 0.20
+  plans:
+    monthly:
+      amount_usd: 9.99
+      billing_cycle_days: 30
+    annual:
+      amount_usd: 59.99
+      billing_cycle_days: 365
+  monthly_renewal_probability: 0.60
+  first_charge_refund_probability: 0.04
+  renewal_refund_probability: 0.02
+  refund_delay_days:
+    minimum: 1
+    maximum: 7
+  cancellation_days_before_expiry:
+    minimum: 1
+    maximum: 10
+
 languages:
   English: 0.57
   German: 0.18
