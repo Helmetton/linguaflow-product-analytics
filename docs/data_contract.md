@@ -117,6 +117,8 @@ in `docs/event_taxonomy.md`.
 - Organic acquisition is not represented as a paid campaign.
 - Apple Search Ads campaigns target only iOS.
 - `start_date` is not after `end_date`.
+- Every paid user's installation date falls within the linked campaign's active
+  date range.
 
 ## `marketing_spend`
 

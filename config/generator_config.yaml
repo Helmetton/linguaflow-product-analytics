@@ -32,6 +32,18 @@ channels_by_platform:
     tiktok: 0.14
     apple_search_ads: 0.23
 
+campaigns:
+  periods:
+    - campaign_number: 1
+      start_date: "2026-01-01"
+      end_date: "2026-02-28"
+    - campaign_number: 2
+      start_date: "2026-03-01"
+      end_date: "2026-04-30"
+    - campaign_number: 3
+      start_date: "2026-05-01"
+      end_date: "2026-06-30"
+
 languages:
   English: 0.57
   German: 0.18

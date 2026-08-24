@@ -54,6 +54,10 @@ python -m pip install -r requirements.txt
 Generate the user table:
 
 ```bash
+python -m src.generate_campaigns \
+  --config config/generator_config.yaml \
+  --output data/raw/campaigns.csv
+
 python -m src.generate_users \
   --config config/generator_config.yaml \
   --output data/raw/users.csv
@@ -68,6 +72,11 @@ python -m pytest
 Validate the generated CSV against the data contract:
 
 ```bash
+python -m src.validate_campaigns \
+  --campaigns data/raw/campaigns.csv \
+  --users data/raw/users.csv \
+  --config config/generator_config.yaml
+
 python -m src.validate_users \
   --users data/raw/users.csv \
   --config config/generator_config.yaml

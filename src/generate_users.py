@@ -57,6 +57,30 @@ def validate_config(config: dict[str, Any]) -> None:
     for platform, channels in config["channels_by_platform"].items():
         _validate_probability_map(f"channels_by_platform.{platform}", channels)
 
+    campaign_periods = config["campaigns"]["periods"]
+    if not campaign_periods:
+        raise ValueError("At least one campaign period is required")
+    campaign_numbers = [
+        int(period["campaign_number"]) for period in campaign_periods
+    ]
+    if len(campaign_numbers) != len(set(campaign_numbers)):
+        raise ValueError("Campaign numbers must be unique")
+
+    generation_dates = pd.date_range(
+        generation["start_date"], generation["end_date"], freq="D"
+    )
+    coverage = pd.Series(0, index=generation_dates, dtype="int64")
+    for period in campaign_periods:
+        start_date = pd.Timestamp(period["start_date"])
+        end_date = pd.Timestamp(period["end_date"])
+        if start_date > end_date:
+            raise ValueError("Campaign start_date must not be after end_date")
+        coverage.loc[(coverage.index >= start_date) & (coverage.index <= end_date)] += 1
+    if not (coverage == 1).all():
+        raise ValueError(
+            "Campaign periods must cover every generation date exactly once"
+        )
+
 
 def _weighted_choice(
     rng: np.random.Generator, values: dict[str, float], size: int
@@ -116,6 +140,22 @@ def _app_version_for_date(install_dates: pd.Series) -> np.ndarray:
     return months.map(month_to_version).to_numpy()
 
 
+def _campaign_number_for_dates(
+    install_dates: pd.Series, campaign_periods: list[dict[str, Any]]
+) -> np.ndarray:
+    """Map every installation date to its configured campaign period."""
+    normalized_dates = pd.to_datetime(install_dates)
+    campaign_numbers = np.full(len(normalized_dates), -1, dtype=int)
+    for period in campaign_periods:
+        start_date = pd.Timestamp(period["start_date"])
+        end_date = pd.Timestamp(period["end_date"])
+        mask = normalized_dates.between(start_date, end_date)
+        campaign_numbers[mask] = int(period["campaign_number"])
+    if (campaign_numbers < 0).any():
+        raise ValueError("An installation date has no active campaign period")
+    return campaign_numbers
+
+
 def generate_users(config: dict[str, Any]) -> pd.DataFrame:
     """Generate one deterministic row per synthetic installed user."""
     validate_config(config)
@@ -139,7 +179,9 @@ def generate_users(config: dict[str, Any]) -> pd.DataFrame:
         rng, platforms, IOS_VERSIONS, ANDROID_VERSIONS
     )
 
-    campaign_numbers = rng.integers(1, 4, size=size)
+    campaign_numbers = _campaign_number_for_dates(
+        install_dates, config["campaigns"]["periods"]
+    )
     campaign_ids = np.array(
         [
             None
