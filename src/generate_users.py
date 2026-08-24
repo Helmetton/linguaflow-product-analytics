@@ -144,9 +144,13 @@ def generate_users(config: dict[str, Any]) -> pd.DataFrame:
         [
             None
             if channel == "organic"
-            else f"{channel}_{country.lower()}_{number:02d}"
-            for channel, country, number in zip(
-                channels, countries, campaign_numbers, strict=True
+            else f"{channel}_{country.lower()}_{platform}_{number:02d}"
+            for channel, country, platform, number in zip(
+                channels,
+                countries,
+                platforms,
+                campaign_numbers,
+                strict=True,
             )
         ],
         dtype=object,

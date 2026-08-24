@@ -52,6 +52,15 @@ def test_channel_platform_and_campaign_rules(small_config: dict) -> None:
     assert users.loc[~organic, "campaign_id"].notna().all()
     assert (users.loc[apple_ads, "platform"] == "ios").all()
 
+    campaign_map = (
+        users.loc[
+            ~organic,
+            ["campaign_id", "acquisition_channel", "country", "platform"],
+        ]
+        .drop_duplicates()
+    )
+    assert campaign_map["campaign_id"].is_unique
+
 
 def test_allowed_categories(small_config: dict) -> None:
     users = generate_users(small_config)
