@@ -15,3 +15,5 @@ data/raw/*.parquet
 *.pbix
 .DS_Store
 
+data/raw/*.gz
+.pytest_tmp/
