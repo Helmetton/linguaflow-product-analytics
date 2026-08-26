@@ -28,7 +28,7 @@ The project will simulate a realistic mobile analytics environment and answer on
 
 ## Current status
 
-Sprints 1 through 4 are complete:
+Sprints 1 through 5 are complete:
 
 - [x] Define the business problem
 - [x] Document stakeholders, decisions, scope and KPI hierarchy
@@ -43,7 +43,7 @@ Sprints 1 through 4 are complete:
 - [x] Generate and validate subscription lifecycle events
 - [x] Load and validate raw tables in BigQuery
 - [x] Build and reconcile the staging layer
-- [ ] Build analytical models
+- [x] Build analytical models
 - [ ] Build a Power BI dashboard
 
 ## Quick start
@@ -159,6 +159,9 @@ The generated data is intentionally excluded from Git because it can be reproduc
   data-quality checks and raw-to-staging reconciliation
 - `sql/staging` — reproducible BigQuery staging-view definitions
 - `sql/validation` — reusable BigQuery data-quality and reconciliation queries
+- `docs/sprint_5_validation.md` — product engagement, onboarding, retention,
+  reliability, segmentation, and subscription-churn validation
+- `sql/analytics` — reproducible BigQuery product-analytics models
 
 ## Data statement
 
