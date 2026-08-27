@@ -1,0 +1,235 @@
+version: 2
+
+models:
+  - name: fct_user_activity_daily
+    description: Daily meaningful activity for each user.
+
+    columns:
+      - name: activity_date
+        data_tests:
+          - not_null
+
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+
+  - name: fct_user_activation
+    description: Onboarding and activation milestones for each user.
+
+    columns:
+      - name: user_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+
+  - name: fct_user_retention
+    description: D1, D7, and D30 retention eligibility and outcomes.
+
+    columns:
+      - name: user_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+
+  - name: fct_subscription_lifecycle
+    description: One row per complete subscription lifecycle.
+
+    columns:
+      - name: subscription_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+
+  - name: mart_engagement_daily
+    description: Daily DAU, WAU, MAU, and stickiness metrics.
+
+    columns:
+      - name: metric_date
+        data_tests:
+          - not_null
+          - unique
+
+      - name: dau
+        data_tests:
+          - not_null
+
+      - name: wau
+        data_tests:
+          - not_null
+
+      - name: mau
+        data_tests:
+          - not_null
+
+  - name: mart_onboarding_funnel
+    description: Overall onboarding and activation funnel.
+
+    columns:
+      - name: step_order
+        data_tests:
+          - not_null
+          - unique
+
+      - name: funnel_step
+        data_tests:
+          - not_null
+          - unique
+          - accepted_values:
+              arguments:
+                values:
+                  - installed
+                  - onboarding_started
+                  - onboarding_completed
+                  - first_lesson_completed
+                  - activated_within_24h
+
+      - name: users
+        data_tests:
+          - not_null
+
+  - name: mart_onboarding_step_funnel
+    description: Detailed onboarding-step conversion and drop-off funnel.
+
+    columns:
+      - name: step_order
+        data_tests:
+          - not_null
+          - unique
+
+      - name: funnel_step
+        data_tests:
+          - not_null
+          - unique
+          - accepted_values:
+              arguments:
+                values:
+                  - onboarding_started
+                  - step_1_select_goal
+                  - step_2_select_level
+                  - step_3_daily_reminder
+                  - onboarding_completed
+
+      - name: users
+        data_tests:
+          - not_null
+
+  - name: mart_crash_rates
+    description: Session crash and crash-free user rates by platform and app version.
+
+    columns:
+      - name: platform
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['android', 'ios']
+
+      - name: app_version
+        data_tests:
+          - not_null
+
+      - name: sessions
+        data_tests:
+          - not_null
+
+      - name: crashed_sessions
+        data_tests:
+          - not_null
+
+  - name: mart_retention_cohorts
+    description: Weekly D1, D7, and D30 retention by product and acquisition segment.
+
+    columns:
+      - name: cohort_week
+        data_tests:
+          - not_null
+
+      - name: country
+        data_tests:
+          - not_null
+
+      - name: platform
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['android', 'ios']
+
+      - name: app_version
+        data_tests:
+          - not_null
+
+      - name: acquisition_channel
+        data_tests:
+          - not_null
+
+      - name: installed_users
+        data_tests:
+          - not_null
+
+  - name: mart_subscription_churn_monthly
+    description: Monthly paid subscription churn by plan.
+
+    columns:
+      - name: month_start
+        data_tests:
+          - not_null
+
+      - name: plan_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['monthly', 'annual']
+
+      - name: active_subscribers_at_start
+        data_tests:
+          - not_null
+
+      - name: churned_subscribers
+        data_tests:
+          - not_null
+
+  - name: mart_product_metrics_by_segment
+    description: Activation and retention metrics across key product segments.
+
+    columns:
+      - name: segment_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - country
+                  - platform
+                  - app_version
+                  - acquisition_channel
+                  - platform_app_version
+
+      - name: segment_value
+        data_tests:
+          - not_null
+
+      - name: installed_users
+        data_tests:
+          - not_null

@@ -2,40 +2,40 @@
 
 An end-to-end product analytics portfolio project for a fictional language-learning mobile app with a freemium subscription model.
 
-The project will simulate a realistic mobile analytics environment and answer one central business question:
+The project simulates a realistic mobile analytics environment and answers one central business question:
 
 > What limits subscription revenue growth: traffic quality, onboarding, the paywall, technical issues, or weak retention?
 
-## Planned stack
+## Technology stack
 
-- Python, pandas and NumPy for reproducible synthetic data generation
-- BigQuery for storage and analytical SQL
-- dbt for transformation models, tests and documentation
+- Python, pandas, and NumPy for reproducible synthetic data generation
+- BigQuery for data storage and analytical SQL
+- dbt for transformation models, tests, and documentation
 - Power BI for the product and subscription dashboard
 - Python for A/B-test analysis and an optional churn model
 - Git and GitHub for version control and portfolio presentation
 
-## Planned datasets
+## Datasets
 
 | Table | Grain | Purpose |
 | --- | --- | --- |
 | `users` | One row per installed user | Acquisition and installation attributes |
-| `events` | One row per event | Product behaviour and sessions |
-| `subscriptions` | One row per subscription transaction/state change | Trials, payments, renewals, cancellations and refunds |
-| `marketing_spend` | One row per active campaign and date | CAC, CPI and ROAS |
-| `experiment_assignments` | One row per user in the experiment | Paywall A/B test |
+| `events` | One row per recorded event | Product behaviour and sessions |
+| `subscriptions` | One row per subscription lifecycle event | Trials, payments, renewals, cancellations, expirations, and refunds |
 | `campaigns` | One row per campaign | Campaign reference data |
+| `marketing_spend` | One row per active campaign and date | Marketing cost, CPI, CAC, and ROAS inputs |
+| `experiment_assignments` | One row per user and experiment | Paywall A/B-test assignment |
 
 ## Current status
 
-Sprints 1 through 5 are complete:
+Sprints 1 through 6 are complete:
 
 - [x] Define the business problem
-- [x] Document stakeholders, decisions, scope and KPI hierarchy
+- [x] Document stakeholders, decisions, scope, and KPI hierarchy
 - [x] Define the initial data contracts and table grains
-- [x] Create a reproducible configuration
-- [x] Implement the `users` generator
-- [x] Add automated tests
+- [x] Create a reproducible generator configuration
+- [x] Implement the synthetic-data generators
+- [x] Add automated Python tests
 - [x] Define the event taxonomy and valid user journeys
 - [x] Generate and validate product events and sessions
 - [x] Generate and validate campaigns and daily marketing spend
@@ -44,18 +44,24 @@ Sprints 1 through 5 are complete:
 - [x] Load and validate raw tables in BigQuery
 - [x] Build and reconcile the staging layer
 - [x] Build analytical models
+- [x] Migrate transformations into dbt models
+- [x] Replace direct dependencies with `source()` and `ref()`
+- [x] Add and pass 114 automated dbt data tests
+- [x] Generate dbt documentation and the dependency graph
+- [ ] Analyze the paywall A/B test
 - [ ] Build a Power BI dashboard
+- [ ] Finalize the portfolio presentation
 
 ## Quick start
 
-Create and activate a Python virtual environment, then install the dependencies:
+Create a Python virtual environment and install the dependencies:
 
 ```bash
 python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Generate the user table:
+Generate campaigns and users:
 
 ```bash
 python -m src.generate_campaigns \
@@ -65,7 +71,11 @@ python -m src.generate_campaigns \
 python -m src.generate_users \
   --config config/generator_config.yaml \
   --output data/raw/users.csv
+```
 
+Generate marketing spend:
+
+```bash
 python -m src.generate_marketing_spend \
   --users data/raw/users.csv \
   --campaigns data/raw/campaigns.csv \
@@ -73,13 +83,43 @@ python -m src.generate_marketing_spend \
   --output data/raw/marketing_spend.csv
 ```
 
-Run the tests:
+Generate product events:
+
+```bash
+python -m src.generate_events \
+  --users data/raw/users.csv \
+  --config config/generator_config.yaml \
+  --output data/raw/events.csv
+```
+
+Generate experiment assignments:
+
+```bash
+python -m src.generate_experiment_assignments \
+  --events data/raw/events.csv \
+  --users data/raw/users.csv \
+  --config config/generator_config.yaml \
+  --output data/raw/experiment_assignments.csv
+```
+
+Generate subscription lifecycle events:
+
+```bash
+python -m src.generate_subscriptions \
+  --events data/raw/events.csv \
+  --users data/raw/users.csv \
+  --assignments data/raw/experiment_assignments.csv \
+  --config config/generator_config.yaml \
+  --output data/raw/subscriptions.csv
+```
+
+Run the Python tests:
 
 ```bash
 python -m pytest
 ```
 
-Validate the generated CSV against the data contract:
+Validate campaigns, users, and marketing spend:
 
 ```bash
 python -m src.validate_campaigns \
@@ -98,29 +138,7 @@ python -m src.validate_marketing_spend \
   --config config/generator_config.yaml
 ```
 
-Generate the event table:
-
-```bash
-python -m src.generate_events \
-  --users data/raw/users.csv \
-  --config config/generator_config.yaml \
-  --output data/raw/events.csv
-
-python -m src.generate_experiment_assignments \
-  --events data/raw/events.csv \
-  --users data/raw/users.csv \
-  --config config/generator_config.yaml \
-  --output data/raw/experiment_assignments.csv
-
-python -m src.generate_subscriptions \
-  --events data/raw/events.csv \
-  --users data/raw/users.csv \
-  --assignments data/raw/experiment_assignments.csv \
-  --config config/generator_config.yaml \
-  --output data/raw/subscriptions.csv
-```
-
-Validate the generated events:
+Validate events, experiment assignments, and subscriptions:
 
 ```bash
 python -m src.validate_events \
@@ -142,27 +160,129 @@ python -m src.validate_subscriptions \
   --config config/generator_config.yaml
 ```
 
-The generated data is intentionally excluded from Git because it can be reproduced from the generator configuration and seed.
+The generated CSV files are intentionally excluded from Git because they can be reproduced from the generator configuration and deterministic seed.
+
+## dbt workflow
+
+The dbt project transforms the BigQuery raw sources into staging and analytics views.
+
+On this Windows environment, local dbt execution is blocked by Application Control. The validated build was therefore run in Google Cloud Shell without disabling or weakening the Windows security policy.
+
+Create a Cloud Shell Python environment and install the project dependencies:
+
+```bash
+python3 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+```
+
+Copy the example profile to dbt's standard configuration location:
+
+```bash
+mkdir -p ~/.dbt
+cp config/dbt_profiles.example.yml ~/.dbt/profiles.yml
+```
+
+Validate the project configuration and BigQuery connection:
+
+```bash
+./.venv/bin/dbt debug
+```
+
+Build all dbt models and run all data tests:
+
+```bash
+./.venv/bin/dbt build
+```
+
+Generate the dbt catalog and dependency documentation:
+
+```bash
+./.venv/bin/dbt docs generate
+```
+
+The validated dbt build created 17 views and passed 114 data tests with zero warnings, errors, or skipped operations.
+
+## dbt project structure
+
+| Path | Purpose |
+| --- | --- |
+| `dbt_project.yml` | Main dbt project configuration |
+| `config/dbt_profiles.example.yml` | Safe BigQuery connection profile example |
+| `models/staging` | Six staging models and their tests |
+| `models/analytics` | Eleven product-analytics models and their tests |
+| `models/staging/_sources.yml` | Definitions of the six raw BigQuery sources |
+| `macros/generate_schema_name.sql` | Exact BigQuery dataset naming |
+| `dbt_tests/no_duplicate_experiment_assignments.sql` | Custom assignment-grain test |
+
+## Validated dbt results
+
+The command `dbt debug` confirmed that:
+
+- `profiles.yml` is valid;
+- `dbt_project.yml` is valid;
+- the BigQuery adapter is available;
+- OAuth authentication works;
+- the `linguaflow-analytics` project is accessible;
+- the BigQuery location is `EU`;
+- the connection test passes.
+
+The command `dbt build` produced:
+
+| Result | Count |
+| --- | ---: |
+| Staging and analytics views | 17 |
+| Data tests passed | 114 |
+| Total successful operations | 131 |
+| Warnings | 0 |
+| Errors | 0 |
+| Skipped operations | 0 |
+
+The command `dbt docs generate` documented:
+
+- 17 models;
+- 6 sources;
+- 114 data tests;
+- 562 macros.
+
+Generated dbt artifacts are written to `target/`. This directory is excluded from Git because the documentation can be reproduced from the project files.
+
+## Key validated product findings
+
+The synthetic data currently produces the following validated results:
+
+- 60,000 installed users;
+- average DAU of 832;
+- average WAU of 3,680;
+- average MAU of 8,896.5;
+- average DAU/MAU stickiness of 9.06%;
+- onboarding completion among starters of 64.12%;
+- activation within 24 hours of 40.19%;
+- D1 exact-day retention of 24.55%;
+- D7 exact-day retention of 12.28%;
+- D30 exact-day retention of 2.95%;
+- Android version 3.3.0 session crash rate of 7.16%;
+- gross subscription revenue of $55,993.87;
+- refunds of $1,818.98;
+- net subscription revenue of $54,174.89.
+
+These results are descriptive and do not establish causality.
 
 ## Project documentation
 
-- `docs/business_requirements.md` — business problem, stakeholders,
-  decisions, scope and KPI framework
-- `docs/data_contract.md` — table grains, columns and quality rules
+- `PROJECT_PLAN.md` — implementation roadmap
+- `docs/business_requirements.md` — business problem, stakeholders, decisions, scope, and KPI framework
+- `docs/data_contract.md` — table grains, columns, and data-quality rules
 - `docs/event_taxonomy.md` — event names, properties, and valid user journeys
 - `docs/metrics_dictionary.md` — canonical metric definitions
 - `docs/sprint_2_validation.md` — deterministic event control totals
-- `docs/sprint_3_validation.md` — campaign, spend, experiment, and subscription
-  control totals
-- `PROJECT_PLAN.md` — implementation roadmap
-- `docs/sprint_4_validation.md` — BigQuery loading, staging transformations,
-  data-quality checks and raw-to-staging reconciliation
+- `docs/sprint_3_validation.md` — campaign, spend, experiment, and subscription control totals
+- `docs/sprint_4_validation.md` — BigQuery loading, staging transformations, data-quality checks, and reconciliation
+- `docs/sprint_5_validation.md` — engagement, onboarding, retention, reliability, segmentation, and subscription-churn validation
+- `docs/sprint_6_validation.md` — dbt migration, connection, build, testing, and documentation validation
 - `sql/staging` — reproducible BigQuery staging-view definitions
-- `sql/validation` — reusable BigQuery data-quality and reconciliation queries
-- `docs/sprint_5_validation.md` — product engagement, onboarding, retention,
-  reliability, segmentation, and subscription-churn validation
 - `sql/analytics` — reproducible BigQuery product-analytics models
+- `sql/validation` — reusable BigQuery data-quality and reconciliation queries
 
 ## Data statement
 
-All user and business data in this repository is synthetic. The dataset is designed to imitate a realistic mobile subscription product and must not be presented as real company data.
+All user and business data in this repository is synthetic and deterministic. The dataset is designed to imitate a realistic mobile subscription product and must not be presented as real company data.

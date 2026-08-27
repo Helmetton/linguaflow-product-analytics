@@ -1,0 +1,12 @@
+linguaflow_analytics:
+  target: dev
+
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: linguaflow-analytics
+      dataset: analytics
+      location: EU
+      threads: 4
+      priority: interactive

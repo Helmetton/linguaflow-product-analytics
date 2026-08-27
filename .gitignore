@@ -17,3 +17,8 @@ data/raw/*.parquet
 
 data/raw/*.gz
 .pytest_tmp/
+
+# dbt generated files
+target/
+dbt_packages/
+logs/

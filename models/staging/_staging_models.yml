@@ -1,0 +1,278 @@
+version: 2
+
+models:
+  - name: stg_users
+    description: Cleaned and standardized user installation records.
+
+    columns:
+      - name: user_id
+        description: Unique synthetic user identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: install_timestamp_utc
+        data_tests:
+          - not_null
+
+      - name: install_date
+        data_tests:
+          - not_null
+
+      - name: platform
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['android', 'ios']
+
+      - name: country
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['UA', 'PL', 'DE', 'GB', 'US']
+
+      - name: acquisition_channel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - organic
+                  - meta
+                  - google_ads
+                  - tiktok
+                  - apple_search_ads
+
+
+  - name: stg_events
+    description: Deduplicated and standardized product events.
+
+    columns:
+      - name: event_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+
+      - name: session_id
+        data_tests:
+          - not_null
+
+      - name: event_timestamp_utc
+        data_tests:
+          - not_null
+
+      - name: ingested_at_utc
+        data_tests:
+          - not_null
+
+      - name: event_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - app_open
+                  - onboarding_started
+                  - onboarding_step_completed
+                  - onboarding_completed
+                  - lesson_started
+                  - lesson_completed
+                  - paywall_viewed
+                  - app_crashed
+
+      - name: platform
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['android', 'ios']
+
+
+  - name: stg_subscriptions
+    description: Standardized subscription lifecycle and financial events.
+
+    columns:
+      - name: subscription_event_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: subscription_id
+        data_tests:
+          - not_null
+
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+
+      - name: event_timestamp_utc
+        data_tests:
+          - not_null
+
+      - name: event_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - trial_started
+                  - charge
+                  - renewal
+                  - cancelled
+                  - expired
+                  - refund
+
+      - name: plan_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['monthly', 'annual']
+
+      - name: currency
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['USD']
+
+
+  - name: stg_campaigns
+    description: Standardized paid marketing campaign definitions.
+
+    columns:
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: acquisition_channel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - meta
+                  - google_ads
+                  - tiktok
+                  - apple_search_ads
+
+      - name: platform
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['android', 'ios']
+
+      - name: start_date
+        data_tests:
+          - not_null
+
+      - name: end_date
+        data_tests:
+          - not_null
+
+
+  - name: stg_marketing_spend
+    description: Standardized daily paid marketing performance and spend.
+
+    columns:
+      - name: spend_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: spend_date
+        data_tests:
+          - not_null
+
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_campaigns')
+                field: campaign_id
+
+      - name: acquisition_channel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - meta
+                  - google_ads
+                  - tiktok
+                  - apple_search_ads
+
+      - name: platform
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['android', 'ios']
+
+      - name: impressions
+        data_tests:
+          - not_null
+
+      - name: clicks
+        data_tests:
+          - not_null
+
+      - name: installs
+        data_tests:
+          - not_null
+
+      - name: spend_usd
+        data_tests:
+          - not_null
+
+
+  - name: stg_experiment_assignments
+    description: Standardized user assignments to experiment variants.
+
+    columns:
+      - name: experiment_id
+        data_tests:
+          - not_null
+
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+
+      - name: variant
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['control', 'treatment']
+
+      - name: assigned_at_utc
+        data_tests:
+          - not_null
+
+      - name: eligibility_reason
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['first_paywall_view_during_experiment']
