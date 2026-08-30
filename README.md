@@ -6,6 +6,33 @@ The project simulates a realistic mobile analytics environment and answers one c
 
 > What limits subscription revenue growth: traffic quality, onboarding, the paywall, technical issues, or weak retention?
 
+## Portfolio overview
+
+| Area | Portfolio evidence |
+| --- | --- |
+| Business framing | Stakeholders, decisions, KPI hierarchy, scope, and limitations |
+| Data engineering | Six deterministic synthetic datasets and a documented data contract |
+| Analytics engineering | BigQuery staging plus tested dbt facts and marts |
+| Product analytics | Engagement, onboarding, activation, retention, reliability, churn, and segmentation |
+| Experimentation | Intention-to-treat A/B analysis with confidence intervals, p-values, bootstrap revenue analysis, and guardrails |
+| Visualization | Power BI decision dashboard for Product and Growth stakeholders |
+| Reproducibility | Python tests, validators, SQL reconciliation, dbt tests, an executable notebook, and sprint validation records |
+
+## Key business conclusion
+
+The evidence suggests that weak retention is the broadest revenue-growth constraint: D30 exact-day retention is 2.95%, while monthly-plan churn exceeds one third in valid months. Onboarding creates additional early loss, acquisition quality varies by channel, and Android 3.3.0 has an abnormal crash rate. The tested paywall treatment increases trial starts but does not provide reliable evidence of improved paid conversion or revenue, so the recommendation is **ITERATE — keep control as the default**.
+
+## Quick portfolio navigation
+
+- [Architecture and data flow](docs/architecture.md)
+- [Interview walkthrough and case-study narrative](docs/portfolio_walkthrough.md)
+- [Experiment validation and recommendation](docs/sprint_7_validation.md)
+- [Experiment analysis notebook](notebooks/experiment_analysis.ipynb)
+- [Power BI experiment dashboard](dashboards/LinguaFlow_Experiment_Dashboard.pbix)
+- [Business requirements](docs/business_requirements.md)
+- [Metric definitions](docs/metrics_dictionary.md)
+- [Data contract](docs/data_contract.md)
+
 ## Technology stack
 
 - Python, pandas, and NumPy for reproducible synthetic data generation
@@ -28,7 +55,7 @@ The project simulates a realistic mobile analytics environment and answers one c
 
 ## Current status
 
-Sprints 1 through 7 are complete:
+The core Sprints 1 through 8 are complete:
 
 - [x] Define the business problem
 - [x] Document stakeholders, decisions, scope, and KPI hierarchy
@@ -50,7 +77,9 @@ Sprints 1 through 7 are complete:
 - [x] Generate dbt documentation and the dependency graph
 - [x] Analyze the paywall A/B test
 - [x] Build and validate a Power BI experiment dashboard
-- [ ] Finalize the portfolio presentation
+- [x] Finalize the portfolio presentation and interview walkthrough
+
+The optional churn-model extension is intentionally deferred until a specific prediction decision, target population, and leakage-safe prediction timestamp are defined.
 
 ## Quick start
 
@@ -310,6 +339,9 @@ The evidence-based recommendation is **ITERATE — keep control as the default**
 - `docs/sprint_5_validation.md` — engagement, onboarding, retention, reliability, segmentation, and subscription-churn validation
 - `docs/sprint_6_validation.md` — dbt migration, connection, build, testing, and documentation validation
 - `docs/sprint_7_validation.md` — experiment design, statistical results, guardrails, dashboard validation, and rollout recommendation
+- `docs/sprint_8_validation.md` — portfolio architecture, narrative, navigation, and final validation
+- `docs/architecture.md` — end-to-end system design, model layers, grains, quality controls, and stakeholder outputs
+- `docs/portfolio_walkthrough.md` — interview-ready business narrative, findings, decisions, limitations, and common questions
 - `notebooks/experiment_analysis.ipynb` — reproducible experiment analysis and statistical tests
 - `dashboards/LinguaFlow_Experiment_Dashboard.pbix` — Power BI experiment decision dashboard
 - `sql/staging` — reproducible BigQuery staging-view definitions
