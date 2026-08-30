@@ -22,6 +22,8 @@ The project simulates a realistic mobile analytics environment and answers one c
 
 The evidence suggests that weak retention is the broadest revenue-growth constraint: D30 exact-day retention is 2.95%, while monthly-plan churn exceeds one third in valid months. Onboarding creates additional early loss, acquisition quality varies by channel, and Android 3.3.0 has an abnormal crash rate. The tested paywall treatment increases trial starts but does not provide reliable evidence of improved paid conversion or revenue, so the recommendation is **ITERATE — keep control as the default**.
 
+![LinguaFlow Power BI experiment dashboard](dashboards/linguaflow_experiment_dashboard.png)
+
 ## Quick portfolio navigation
 
 - [Architecture and data flow](docs/architecture.md)
