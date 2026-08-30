@@ -233,3 +233,112 @@ models:
       - name: installed_users
         data_tests:
           - not_null
+
+
+  - name: fct_experiment_user_outcomes
+    description: >
+      One row per assigned user and experiment with post-assignment conversion,
+      revenue, retention, cancellation, refund, and crash outcomes.
+
+    columns:
+      - name: experiment_id
+        description: Unique identifier of the paywall experiment.
+        data_tests:
+          - not_null
+
+      - name: user_id
+        description: User randomized into the experiment.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+
+      - name: variant
+        description: Experiment group assigned to the user.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['control', 'treatment']
+
+      - name: assigned_at_utc
+        description: UTC timestamp when the user was randomized.
+        data_tests:
+          - not_null
+
+      - name: trial_started_7d
+        description: Whether the user started a trial within seven days after assignment.
+
+      - name: paid_converted_30d
+        description: Whether the user had a successful first charge within 30 days after assignment.
+
+      - name: net_revenue_30d_usd
+        description: Net subscription revenue generated within 30 days after assignment.
+
+      - name: retained_d7
+        description: Whether the user had meaningful activity exactly seven calendar days after assignment.
+
+      - name: is_crash_free_30d
+        description: Whether the user had sessions but no recorded crash during the 30-day outcome window.
+
+      - name: cancelled_30d
+        description: Whether the user recorded a cancellation within 30 days after assignment.
+
+      - name: refunded_30d
+        description: Whether the user received a refund within 30 days after assignment.
+
+
+  - name: mart_experiment_results
+    description: >
+      Variant-level A/B-test results with conversion, revenue, retention,
+      cancellation, refund, and crash-free user metrics.
+
+    columns:
+      - name: experiment_id
+        description: Unique experiment identifier.
+        data_tests:
+          - not_null
+
+      - name: variant
+        description: Control or treatment experiment group.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['control', 'treatment']
+
+      - name: assigned_users
+        description: Number of users randomized into the variant.
+        data_tests:
+          - not_null
+
+      - name: assignment_share
+        description: Share of experiment users assigned to the variant.
+        data_tests:
+          - not_null
+
+      - name: trial_start_rate_7d
+        description: Share of eligible assigned users who started a trial within seven days.
+
+      - name: paid_conversion_rate_30d
+        description: Share of eligible assigned users who became paid within 30 days.
+
+      - name: trial_to_paid_rate_30d
+        description: Share of seven-day trial starters who became paid within 30 days.
+
+      - name: net_revenue_per_user_30d_usd
+        description: Net 30-day subscription revenue per eligible assigned user.
+
+      - name: retention_rate_d7
+        description: Exact-day D7 meaningful-activity retention rate.
+
+      - name: crash_free_user_rate_30d
+        description: Share of users with sessions who had no recorded crash during 30 days.
+
+      - name: cancellation_rate_30d
+        description: Share of paid users who recorded a cancellation within 30 days.
+
+      - name: refund_rate_30d
+        description: Share of paid users who received a refund within 30 days.

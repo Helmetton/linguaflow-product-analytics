@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ipynb_checkpoints/
 .venv/
 venv/
 .env
@@ -13,6 +14,7 @@ data/raw/*.parquet
 
 # Local analytics artifacts
 *.pbix
+!dashboards/LinguaFlow_Experiment_Dashboard.pbix
 .DS_Store
 
 data/raw/*.gz
@@ -22,3 +24,6 @@ data/raw/*.gz
 target/
 dbt_packages/
 logs/
+
+# Query extracts used for local analysis
+data/exports/*.csv

@@ -28,7 +28,7 @@ The project simulates a realistic mobile analytics environment and answers one c
 
 ## Current status
 
-Sprints 1 through 6 are complete:
+Sprints 1 through 7 are complete:
 
 - [x] Define the business problem
 - [x] Document stakeholders, decisions, scope, and KPI hierarchy
@@ -48,8 +48,8 @@ Sprints 1 through 6 are complete:
 - [x] Replace direct dependencies with `source()` and `ref()`
 - [x] Add and pass 114 automated dbt data tests
 - [x] Generate dbt documentation and the dependency graph
-- [ ] Analyze the paywall A/B test
-- [ ] Build a Power BI dashboard
+- [x] Analyze the paywall A/B test
+- [x] Build and validate a Power BI experiment dashboard
 - [ ] Finalize the portfolio presentation
 
 ## Quick start
@@ -202,6 +202,24 @@ Generate the dbt catalog and dependency documentation:
 
 The validated dbt build created 17 views and passed 114 data tests with zero warnings, errors, or skipped operations.
 
+## Experiment-analysis workflow
+
+The Sprint 7 analysis uses one row per assigned user and experiment. It follows an intention-to-treat approach, validates the assignment split, compares binary outcomes with confidence intervals and p-values, and evaluates revenue per assigned user with bootstrap resampling.
+
+The reproducible notebook is stored at:
+
+```text
+notebooks/experiment_analysis.ipynb
+```
+
+The Power BI dashboard is stored at:
+
+```text
+dashboards/LinguaFlow_Experiment_Dashboard.pbix
+```
+
+The dashboard compares control and treatment for trial starts, paid conversion, revenue per user, the trial-to-paid diagnostic, and four guardrails. It also supports exploratory filtering by platform, country, and acquisition channel.
+
 ## dbt project structure
 
 | Path | Purpose |
@@ -267,6 +285,18 @@ The synthetic data currently produces the following validated results:
 
 These results are descriptive and do not establish causality.
 
+## Validated experiment findings
+
+The synthetic `paywall_v2_q2_2026` experiment contains 8,309 assigned users: 4,155 control users and 4,154 treatment users.
+
+- 7-day trial starts increased from 21.30% to 24.89% (+3.59 percentage points, p = 0.000103);
+- 30-day paid conversion increased from 12.35% to 12.98%, but the result was inconclusive (p = 0.3887);
+- 30-day net revenue per assigned user increased from $2.44 to $2.53, but the result was inconclusive (p = 0.6833);
+- trial-to-paid conversion decreased from 57.97% to 52.13% (p = 0.0104);
+- no statistically significant change was detected in D7 retention, crash-free rate, cancellation rate, or refund rate.
+
+The evidence-based recommendation is **ITERATE — keep control as the default**. The treatment improved trial starts but did not provide reliable evidence of improved paid conversion or revenue.
+
 ## Project documentation
 
 - `PROJECT_PLAN.md` — implementation roadmap
@@ -279,6 +309,9 @@ These results are descriptive and do not establish causality.
 - `docs/sprint_4_validation.md` — BigQuery loading, staging transformations, data-quality checks, and reconciliation
 - `docs/sprint_5_validation.md` — engagement, onboarding, retention, reliability, segmentation, and subscription-churn validation
 - `docs/sprint_6_validation.md` — dbt migration, connection, build, testing, and documentation validation
+- `docs/sprint_7_validation.md` — experiment design, statistical results, guardrails, dashboard validation, and rollout recommendation
+- `notebooks/experiment_analysis.ipynb` — reproducible experiment analysis and statistical tests
+- `dashboards/LinguaFlow_Experiment_Dashboard.pbix` — Power BI experiment decision dashboard
 - `sql/staging` — reproducible BigQuery staging-view definitions
 - `sql/analytics` — reproducible BigQuery product-analytics models
 - `sql/validation` — reusable BigQuery data-quality and reconciliation queries
